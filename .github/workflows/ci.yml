@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Read only: no job writes to the repository.
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Vet and tests (100% coverage) of ${{ matrix.module }} on Go ${{ matrix.go }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - { module: ., go: '1.23' }
+          - { module: ., go: stable }
+          - { module: mettrgin, go: stable }
+          - { module: mettrecho, go: stable }
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ matrix.go }}
+
+      - name: Format
+        working-directory: ${{ matrix.module }}
+        run: test -z "$(gofmt -l .)"
+
+      - name: Vet
+        working-directory: ${{ matrix.module }}
+        run: go vet ./...
+
+      - name: Tests with coverage (100%)
+        working-directory: ${{ matrix.module }}
+        run: |
+          go test -race -coverprofile=coverage.out ./...
+          go tool cover -func=coverage.out | tail -1 | grep -q '100.0%'
