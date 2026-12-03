@@ -48,6 +48,30 @@ var (
 	ProxyFields = []string{"type", "name", "url", "referrer", "props", "automated"}
 )
 
+// McpMethods are the calls to the customer's own MCP server that are sent
+// (Client.Mcp), each as its event.
+var McpMethods = map[string]string{
+	"initialize":      "mcp.connect",
+	"server/discover": "mcp.connect",
+	"tools/call":      "mcp.tool",
+	"resources/read":  "mcp.resource",
+	"prompts/get":     "mcp.prompt",
+}
+
+// McpProps and McpOutcomes are what an MCP call's event says.
+var (
+	McpProps    = []string{"tool", "resource", "prompt", "client", "client_version", "protocol", "outcome", "status", "duration_ms", "error_code", "error", "session"}
+	McpOutcomes = []string{"ok", "tool_error", "error", "sign_in", "forbidden", "throttled", "failed"}
+)
+
+// The MCP calls' limits, _meta keys and session header.
+const (
+	McpErrorLength         = 200
+	McpMetaClientInfo      = "io.modelcontextprotocol/clientInfo"
+	McpMetaProtocolVersion = "io.modelcontextprotocol/protocolVersion"
+	McpSessionHeader       = "Mcp-Session-Id"
+)
+
 // TimeoutSeconds is how long a batch waits for mettr.
 const TimeoutSeconds = 3
 

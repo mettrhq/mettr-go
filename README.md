@@ -96,6 +96,33 @@ client.Subscription(mettr.Subscription{
 })
 ```
 
+## Your MCP server
+
+If your app runs an MCP server, mettr shows how AI assistants use it:
+calls, tools, clients, failures and time. Wrap the server's handler
+outside its auth, so a 401 that sends a client to sign in counts too:
+
+```go
+server := mcp.NewStreamableHTTPHandler(getServer, nil)   // any MCP server's http.Handler
+mux.Handle("/mcp", client.Mcp(requireAuth(server), mettr.McpOptions{
+    User:   func(r *http.Request) string { return userID(r) },   // or mettr.SetUser inside
+    Errors: false,                                              // true keeps failed calls' messages
+}))
+
+// Gin, Echo: mount it the same way
+router.Any("/mcp", gin.WrapH(client.Mcp(server, mettr.McpOptions{})))
+```
+
+Each handshake, tool call, resource read and prompt becomes an `mcp.*`
+event with the client (Claude, ChatGPT, Cursor...), how it ended and how
+long it took. Only the tool's, resource's or prompt's name is sent, never
+the arguments or the result, and nothing of the assistant's address or
+user agent. A failed call's message is sent only with `Errors: true` (it
+may quote the user), cut to 200 characters; the session id only as a
+hash. The middleware and the Gin and Echo adapters send no crawl, 404 or
+timing for its requests. Read with Pro: see
+[MCP analytics](https://mettr.app/docs/mcp-analytics).
+
 ## History and deploys
 
 ```go

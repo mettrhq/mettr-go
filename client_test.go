@@ -33,6 +33,14 @@ func TestTheSharedContract(t *testing.T) {
 	equal(t, shared["response_time_sample"], ResponseTimeSample)
 	equal(t, "(?i)"+shared["crawler_pattern"].(string), CrawlerPattern.String())
 	equal(t, shared["cloudflare"], Cloudflare)
+
+	mcp := shared["mcp"].(map[string]any)
+	delete(mcp, "about")
+	equal(t, mcp, map[string]any{
+		"methods": McpMethods, "props": McpProps, "outcomes": McpOutcomes, "error_length": McpErrorLength,
+		"meta":           map[string]string{"client_info": McpMetaClientInfo, "protocol_version": McpMetaProtocolVersion},
+		"session_header": McpSessionHeader,
+	})
 }
 
 func TestVisitorIP(t *testing.T) {

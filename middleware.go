@@ -19,6 +19,8 @@ type state struct {
 	request *http.Request
 	userID  string
 	route   string
+	// mcp: the request went to Client.Mcp, whose calls are no page visits.
+	mcp bool
 }
 
 // SetUser ties the request's events to the signed-in user, from a handler
@@ -166,8 +168,11 @@ func (c *Client) Begin(r *http.Request) (*http.Request, func(status int, failure
 		}
 
 		s.mu.Lock()
-		route := s.route
+		route, mcp := s.route, s.mcp
 		s.mu.Unlock()
+		if mcp {
+			return
+		}
 		if c.options.Route != nil {
 			route = c.options.Route(r)
 		} else if route == "" {
