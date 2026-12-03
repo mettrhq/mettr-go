@@ -30,7 +30,7 @@ import (
 )
 
 // Version is the package's version, sent in the User-Agent.
-const Version = "0.1.0"
+const Version = "0.2.0"
 
 // Props are flat: up to 30, each a string, number, boolean or nil.
 type Props map[string]any
