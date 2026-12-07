@@ -50,7 +50,7 @@ func TestTheMiddlewareSends404sCrawlsPanicsAndTimingsByRoute(t *testing.T) {
 	c := f.client(Options{Random: func() float64 { return 0 }, User: func(r *http.Request) string { return r.Header.Get("X-User") }})
 	handler := mux(c)
 
-	serve(handler, "GET", "/nope?x=1", "", map[string]string{"User-Agent": "Mozilla/5.0", "X-User": "42"})
+	serve(handler, "GET", "/nope?x=1", "", map[string]string{"User-Agent": "Mozilla/5.0", "X-User": "42", "Referer": "https://example.com/docs"})
 	serve(handler, "GET", "/posts/1", "", map[string]string{"User-Agent": "Mozilla/5.0 (compatible; bingbot/2.0)"})
 	serve(handler, "GET", "/posts/7", "", nil)
 	serve(handler, "GET", "/teapot", "", nil)
@@ -80,6 +80,9 @@ func TestTheMiddlewareSends404sCrawlsPanicsAndTimingsByRoute(t *testing.T) {
 		{"event", "response_time", timing("/abort", 500), nil},
 	}, got)
 	equal(t, "http://example.com/nope?x=1", f.events()[0]["url"])
+	// The 404 goes with the page the visitor came from; its timing does not.
+	equal(t, "https://example.com/docs", f.events()[0]["referrer"])
+	equal(t, nil, f.events()[1]["referrer"])
 }
 
 func TestTheMiddlewareServesTheProxy(t *testing.T) {

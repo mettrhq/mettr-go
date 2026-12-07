@@ -32,6 +32,9 @@ import (
 // Version is the package's version, sent in the User-Agent.
 const Version = "0.2.0"
 
+// MaxReferrer is the longest referrer mettr takes: a longer one is left out.
+const MaxReferrer = 8000
+
 // Props are flat: up to 30, each a string, number, boolean or nil.
 type Props map[string]any
 
@@ -70,6 +73,10 @@ type Visitor struct {
 	UserID    string
 	// Staff (the site's own people) send nothing.
 	Staff bool
+	// Referrer is the page they came from (the Referer header): sent with
+	// errors alone, so mettr tells a broken link on the site from a
+	// scanner's guess, which comes with none.
+	Referrer string
 }
 
 // Subscription is one of the app's own billing, as it is now.
@@ -320,6 +327,13 @@ func (c *Client) Record(event Event, visitor Visitor) {
 	}
 	event.IP = or(event.IP, visitor.IP)
 	event.UserAgent = or(event.UserAgent, visitor.UserAgent)
+	if event.Type == "error" {
+		event.Referrer = or(event.Referrer, visitor.Referrer)
+	}
+	if len(event.Referrer) > MaxReferrer {
+		// mettr refuses a longer one; it strips the rest of secrets.
+		event.Referrer = ""
+	}
 	event.UserID = or(event.UserID, visitor.UserID)
 	if event.Type == "crawl" {
 		// A crawl is nobody's (mettr refuses one with a user).

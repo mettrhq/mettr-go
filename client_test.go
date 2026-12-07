@@ -308,6 +308,27 @@ func TestAFinishedRequest(t *testing.T) {
 	equal(t, false, c.IsProxy(""))
 }
 
+func TestAnErrorGoesWithThePageTheVisitorCameFrom(t *testing.T) {
+	f := newFake(t)
+	c := f.client(Options{ResponseTimeSample: -1})
+	came := Visitor{URL: "https://example.com/old", Referrer: "https://example.com/docs"}
+
+	c.Finished(404, 0, "", came)
+	c.Record(Event{Type: "error", Name: "PaymentFailed"}, came)
+	// One the event names wins, even on another kind of event.
+	c.Record(Event{Type: "pageview", Referrer: "https://www.google.com/"}, came)
+	c.Record(Event{Type: "event", Name: "signup"}, came)
+	// Longer than mettr takes: left out.
+	c.Record(Event{Type: "error", Name: "404"}, Visitor{Referrer: "https://example.com/" + strings.Repeat("a", MaxReferrer)})
+	c.Flush()
+
+	var got []any
+	for _, event := range f.events() {
+		got = append(got, event["referrer"])
+	}
+	equal(t, []any{"https://example.com/docs", "https://example.com/docs", "https://www.google.com/", nil, nil}, got)
+}
+
 func TestTheScriptTag(t *testing.T) {
 	f := newFake(t)
 	empty, off := "", false

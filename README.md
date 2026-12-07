@@ -136,6 +136,9 @@ client.Annotation("Deployed v2.4", "https://github.com/acme/app/releases/v2.4", 
   crawler and checks it against its owner's network).
 - A person's 404, as an error.
 - A panic, by its type only, never its message; then it panics on.
+- With each error, the page the visitor came from (the `Referer` header),
+  so mettr tells a broken link on your own site from a scanner's guess;
+  mettr strips it of tokens and signatures before keeping it.
 - One request in twenty's response time, by route.
 - Nothing for `/up` (`Ignore`), for staff, or while mettr is off.
 
