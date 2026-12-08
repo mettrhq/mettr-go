@@ -308,6 +308,27 @@ func TestAFinishedRequest(t *testing.T) {
 	equal(t, false, c.IsProxy(""))
 }
 
+func TestAFeedReaderIsACrawlerAndACubotPhoneAPerson(t *testing.T) {
+	c := newFake(t).client(Options{})
+	cubot := "Mozilla/5.0 (Linux; Android 13; CUBOT KINGKONG 9) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36"
+
+	equal(t, true, c.IsCrawler("Feedly/1.0 (+http://www.feedly.com/fetcher.html; 3 subscribers)"))
+	equal(t, true, c.IsCrawler("Mozilla/5.0 (compatible; Amzn-User/0.1)"))
+	equal(t, false, c.IsCrawler(cubot))
+	// Asked again, the answer comes from what was kept.
+	equal(t, false, c.IsCrawler(cubot))
+}
+
+func TestTheAnswersKeptStartAgainOnceFull(t *testing.T) {
+	c := newFake(t).client(Options{})
+
+	for i := 0; i < crawlerAnswers; i++ {
+		c.IsCrawler(fmt.Sprintf("Agent %d", i))
+	}
+	equal(t, true, c.IsCrawler("Googlebot/2.1"))
+	equal(t, 1, len(c.answers))
+}
+
 func TestAnErrorGoesWithThePageTheVisitorCameFrom(t *testing.T) {
 	f := newFake(t)
 	c := f.client(Options{ResponseTimeSample: -1})

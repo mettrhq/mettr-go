@@ -30,7 +30,7 @@ import (
 )
 
 // Version is the package's version, sent in the User-Agent.
-const Version = "0.2.1"
+const Version = "0.2.2"
 
 // MaxReferrer is the longest referrer mettr takes: a longer one is left out.
 const MaxReferrer = 8000
@@ -177,6 +177,9 @@ type Client struct {
 	timer         *time.Timer
 	script        string
 	scriptUntil   time.Time
+
+	answersMu sync.Mutex
+	answers   map[string]bool
 }
 
 func flag(value string) (bool, bool) {
@@ -504,9 +507,27 @@ func pathOf(raw string) string {
 	return parsed.Path
 }
 
-// IsCrawler says whether a user agent is a crawler's, as the middleware reads it.
+// IsCrawler says whether a user agent is a crawler's, as the middleware reads
+// it. The pattern is long and the same few agents come back, so each answer
+// is kept (up to crawlerAnswers, then the list starts again).
 func (c *Client) IsCrawler(userAgent string) bool {
-	return !c.track.NoCrawlers && userAgent != "" && c.crawlers.MatchString(userAgent)
+	if c.track.NoCrawlers || userAgent == "" {
+		return false
+	}
+
+	c.answersMu.Lock()
+	defer c.answersMu.Unlock()
+
+	if answer, ok := c.answers[userAgent]; ok {
+		return answer
+	}
+	if c.answers == nil || len(c.answers) >= crawlerAnswers {
+		c.answers = make(map[string]bool)
+	}
+	answer := c.crawlers.MatchString(userAgent)
+	c.answers[userAgent] = answer
+
+	return answer
 }
 
 // Ignores says whether a URL or path is one mettr sends nothing for.
