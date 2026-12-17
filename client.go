@@ -30,7 +30,7 @@ import (
 )
 
 // Version is the package's version, sent in the User-Agent.
-const Version = "0.2.2"
+const Version = "0.2.3"
 
 // MaxReferrer is the longest referrer mettr takes: a longer one is left out.
 const MaxReferrer = 8000
