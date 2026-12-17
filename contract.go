@@ -44,7 +44,7 @@ const (
 
 // ProxyTypes and ProxyFields are what a browser may send through the proxy.
 var (
-	ProxyTypes  = []string{"pageview", "event", "engagement", "vital", "presence"}
+	ProxyTypes  = []string{"pageview", "event", "error", "engagement", "vital", "presence"}
 	ProxyFields = []string{"type", "name", "url", "referrer", "props", "automated"}
 )
 

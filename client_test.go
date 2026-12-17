@@ -405,15 +405,17 @@ func TestTheProxyPassesOnOnlyWhatABrowserMaySend(t *testing.T) {
 	status, body := c.ProxyEvents([]byte(`{"key":"pk_test","events":[
 		{"type":"pageview","url":"https://example.com/a","referrer":"https://google.com/","user_id":"forged","ts":"2020-01-01","automated":true},
 		{"type":"revenue","name":"fake","revenue":{"amount":1000,"currency":"USD"}},
+		{"type":"error","name":"js_error","url":"https://example.com/a","props":{"message":"x is not defined","class":"ReferenceError","line":3}},
 		{"type":"vital","url":"https://example.com/a","props":{"lcp":1200}},
 		{"type":"presence","url":42},
 		"nonsense"
 	]}`), visitor)
 	c.Flush()
 
-	equal(t, []any{202, map[string]any{"accepted": 3}}, []any{status, body})
+	equal(t, []any{202, map[string]any{"accepted": 4}}, []any{status, body})
 	equal(t, []map[string]any{
 		{"type": "pageview", "url": "https://example.com/a", "referrer": "https://google.com/", "user_id": "42", "ip": "203.0.113.7", "user_agent": "Mozilla/5.0", "automated": true},
+		{"type": "error", "name": "js_error", "url": "https://example.com/a", "user_id": "42", "ip": "203.0.113.7", "user_agent": "Mozilla/5.0", "props": map[string]any{"message": "x is not defined", "class": "ReferenceError", "line": 3}},
 		{"type": "vital", "url": "https://example.com/a", "user_id": "42", "ip": "203.0.113.7", "user_agent": "Mozilla/5.0", "props": map[string]any{"lcp": 1200}},
 		{"type": "presence", "user_id": "42", "ip": "203.0.113.7", "user_agent": "Mozilla/5.0"},
 	}, f.events())
