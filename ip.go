@@ -2,6 +2,7 @@ package mettr
 
 import (
 	"net/netip"
+	"slices"
 	"strings"
 )
 
@@ -27,6 +28,13 @@ func parseIP(address string) (netip.Addr, bool) {
 	return addr.Unmap(), true
 }
 
+// viaCloudflare says whether Cloudflare relayed the request, so its headers
+// can be believed.
+func viaCloudflare(relay string) bool {
+	source, ok := parseIP(relay)
+	return ok && slices.ContainsFunc(cloudflare, func(prefix netip.Prefix) bool { return prefix.Contains(source) })
+}
+
 // VisitorIP is the visitor's address, not the edge node relaying the request.
 //
 // Behind Cloudflare, the address the request came from (the relay) is a
@@ -41,10 +49,8 @@ func VisitorIP(relay, connecting string) string {
 		return relay
 	}
 	if visitor, ok := parseIP(connecting); ok {
-		for _, prefix := range cloudflare {
-			if prefix.Contains(source) {
-				return visitor.String()
-			}
+		if viaCloudflare(relay) {
+			return visitor.String()
 		}
 	}
 	return source.String()

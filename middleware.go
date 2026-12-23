@@ -70,6 +70,7 @@ func (c *Client) VisitorFromRequest(r *http.Request) Visitor {
 		IP:        VisitorIP(relay, r.Header.Get("CF-Connecting-IP")),
 		UserAgent: r.UserAgent(),
 		Referrer:  r.Referer(),
+		Place:     VisitorPlace(relay, r.Header),
 	}
 
 	if s, ok := r.Context().Value(stateKey{}).(*state); ok {

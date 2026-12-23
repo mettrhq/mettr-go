@@ -30,7 +30,7 @@ import (
 )
 
 // Version is the package's version, sent in the User-Agent.
-const Version = "0.2.3"
+const Version = "0.2.4"
 
 // MaxReferrer is the longest referrer mettr takes: a longer one is left out.
 const MaxReferrer = 8000
@@ -54,6 +54,7 @@ type Event struct {
 	UserID    string   `json:"user_id,omitempty"`
 	IP        string   `json:"ip,omitempty"`
 	UserAgent string   `json:"user_agent,omitempty"`
+	Place     *Place   `json:"place,omitempty"`
 	Props     Props    `json:"props,omitempty"`
 	Revenue   *Revenue `json:"revenue,omitempty"`
 	Automated *bool    `json:"automated,omitempty"`
@@ -77,6 +78,9 @@ type Visitor struct {
 	// errors alone, so mettr tells a broken link on the site from a
 	// scanner's guess, which comes with none.
 	Referrer string
+	// Place is where they are, when known better than by the address
+	// (VisitorPlace).
+	Place *Place
 }
 
 // Subscription is one of the app's own billing, as it is now.
@@ -327,6 +331,10 @@ func (c *Client) Record(event Event, visitor Visitor) {
 
 	if !event.OwnURL && event.URL == "" {
 		event.URL = visitor.URL
+	}
+	if event.IP == "" && event.Place == nil {
+		// The visitor's, so never beside an address the event names itself.
+		event.Place = visitor.Place
 	}
 	event.IP = or(event.IP, visitor.IP)
 	event.UserAgent = or(event.UserAgent, visitor.UserAgent)

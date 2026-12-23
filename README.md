@@ -42,6 +42,11 @@ The route comes from `ServeMux`'s pattern; with chi, pass
 and use the middleware inside the router (`r.Use(client.Middleware)`).
 Behind a proxy of your own, set `TrustForwarded: true`.
 
+Behind Cloudflare, visitors are placed where it says they are: the country,
+and the city once the zone adds visitor location headers. With a Worker in
+front of the app that hands the place on (`withPlace` of
+`@mettr/cloudflare`), set `METTR_WORKER=true`.
+
 ## Gin
 
 ```go
