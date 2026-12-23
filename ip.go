@@ -35,6 +35,16 @@ func viaCloudflare(relay string) bool {
 	return ok && slices.ContainsFunc(cloudflare, func(prefix netip.Prefix) bool { return prefix.Contains(source) })
 }
 
+// placedByCloudflare says whether Cloudflare's word on the visitor's place
+// counts: it relayed the request, or the relay is the visitor's address
+// already (a RealIP middleware, TrustForwarded), so that the two agree. Sent
+// past Cloudflare, such a request could misplace only its own sender.
+func placedByCloudflare(relay, connecting string) bool {
+	source, ok := parseIP(relay)
+	visitor, _ := parseIP(connecting)
+	return viaCloudflare(relay) || (ok && source == visitor)
+}
+
 // VisitorIP is the visitor's address, not the edge node relaying the request.
 //
 // Behind Cloudflare, the address the request came from (the relay) is a

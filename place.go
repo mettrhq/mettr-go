@@ -35,7 +35,7 @@ var (
 // in Cloudflare's own headers: the country, and the rest when the zone adds
 // visitor location headers.
 func VisitorPlace(relay string, header http.Header) *Place {
-	if !viaCloudflare(relay) {
+	if !placedByCloudflare(relay, header.Get("CF-Connecting-IP")) {
 		return nil
 	}
 	if worker, _ := flag(os.Getenv("METTR_WORKER")); worker {

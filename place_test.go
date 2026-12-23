@@ -51,6 +51,18 @@ func TestNoPlaceWithoutACountryOrAwayFromCloudflare(t *testing.T) {
 	}
 }
 
+func TestTheRelayMayBeTheVisitorsAddressAlready(t *testing.T) {
+	env(t)
+	for _, pair := range [][2]string{{"::ffff:203.0.113.9", "203.0.113.9"}, {"2001:db8::7", "2001:DB8:0::7"}} {
+		equal(t, Place{Country: "UA"}, VisitorPlace(pair[0], headers("CF-IPCountry", "UA", "CF-Connecting-IP", pair[1])))
+	}
+	for _, pair := range [][2]string{{"198.51.100.4", "203.0.113.9"}, {"nonsense", "nonsense"}} {
+		if place := VisitorPlace(pair[0], headers("CF-IPCountry", "UA", "CF-Connecting-IP", pair[1])); place != nil {
+			t.Errorf("%v gave %v", pair, place)
+		}
+	}
+}
+
 func TestTheWorkersPlaceOnceItIsOn(t *testing.T) {
 	env(t)
 	const kyiv = `{"country":"UA","city":"Kyiv"}`
